@@ -1,0 +1,16 @@
+{
+  "name": "suivi",
+  "version": "1.0.0",
+  "description": "Interface mobile (PWA) pour Yamtrack : séries, films, animés et manga",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node dev/demo.mjs",
+    "test": "node --test --test-timeout=60000 \"test/*.test.mjs\"",
+    "captures": "node dev/captures.mjs"
+  },
+  "devDependencies": { "playwright-core": "^1.58.0" }
+}

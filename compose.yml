@@ -1,0 +1,48 @@
+# Suivi + Yamtrack. Avant de lancer : copier .env.example en .env et le remplir.
+services:
+  yamtrack:
+    image: ghcr.io/fuzzygrim/yamtrack:0.27.0
+    restart: unless-stopped
+    depends_on: [redis]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      SECRET: ${SECRET:?SECRET manque dans .env}
+      REDIS_URL: redis://redis:6379
+      API_ENABLED: "True"      # indispensable : Suivi passe par l'API
+      ADMIN_ENABLED: "True"    # pour créer d'autres comptes depuis Suivi
+      REGISTRATION: ${REGISTRATION:-True}
+      TMDB_LANG: ${TMDB_LANG:-fr}
+    ports:
+      - "8000:8000"
+    volumes:
+      - yamtrack:/yamtrack/db
+
+  redis:
+    image: redis:8.12.2-alpine
+    restart: unless-stopped
+    volumes:
+      - redis:/data
+
+  suivi:
+    build: .
+    restart: unless-stopped
+    depends_on: [yamtrack]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      YAMTRACK_URL: http://yamtrack:8000
+      YAMTRACK_TOKEN: ${YAMTRACK_TOKEN:-a-remplir}
+      YAMTRACK_USERNAME: ${YAMTRACK_USERNAME:-}
+      YAMTRACK_PASSWORD: ${YAMTRACK_PASSWORD:-}
+      APP_PASSWORD: ${APP_PASSWORD:?APP_PASSWORD manque dans .env}
+      APP_USERNAME: ${APP_USERNAME:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      WATCH_REGION: ${WATCH_REGION:-FR}
+    ports:
+      - "3000:3000"
+    volumes:
+      - suivi:/data
+
+volumes:
+  yamtrack:
+  redis:
+  suivi:
