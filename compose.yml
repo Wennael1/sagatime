@@ -1,4 +1,4 @@
-# Suivi + Yamtrack. Avant de lancer : copier .env.example en .env et le remplir.
+# Sagatime + Yamtrack. Avant de lancer : copier .env.example en .env et le remplir.
 services:
   yamtrack:
     image: ghcr.io/fuzzygrim/yamtrack:0.27.0
@@ -8,8 +8,8 @@ services:
       TZ: ${TZ:-Europe/Paris}
       SECRET: ${SECRET:?SECRET manque dans .env}
       REDIS_URL: redis://redis:6379
-      API_ENABLED: "True"      # indispensable : Suivi passe par l'API
-      ADMIN_ENABLED: "True"    # pour créer d'autres comptes depuis Suivi
+      API_ENABLED: "True"      # indispensable : Sagatime passe par l'API
+      ADMIN_ENABLED: "True"    # pour créer d'autres comptes depuis Sagatime
       REGISTRATION: ${REGISTRATION:-True}
       TMDB_LANG: ${TMDB_LANG:-fr}
     ports:
@@ -23,7 +23,7 @@ services:
     volumes:
       - redis:/data
 
-  suivi:
+  sagatime:
     build: .
     restart: unless-stopped
     depends_on: [yamtrack]
@@ -40,9 +40,9 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - suivi:/data
+      - sagatime:/data
 
 volumes:
   yamtrack:
   redis:
-  suivi:
+  sagatime:

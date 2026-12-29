@@ -1,6 +1,6 @@
-![Suivi : trois écrans de l'application](docs/banniere.png)
+![Sagatime : trois écrans de l'application](docs/banniere.png)
 
-# Suivi
+# Sagatime
 
 Une application de téléphone pour suivre ses séries, films, animés et manga, posée sur [Yamtrack](https://github.com/FuzzyGrim/Yamtrack). Tout reste sur votre serveur : ni publicité, ni abonnement, ni limite.
 
@@ -14,7 +14,7 @@ Une application de téléphone pour suivre ses séries, films, animés et manga,
 |---|---|---|
 | ![Bibliothèque](docs/bibliotheque.png) | ![Fiche d'un film](docs/fiche.png) | ![Statistiques](docs/stats.png) |
 
-![Suivi sur ordinateur](docs/ordinateur.png)
+![Sagatime sur ordinateur](docs/ordinateur.png)
 
 *Titres et affiches inventés pour la démonstration.*
 
@@ -37,8 +37,8 @@ Thème sombre, clair ou automatique. L'interface est en français.
 Avec [Node.js](https://nodejs.org) 22 ou plus. Rien d'autre à installer, pas même Yamtrack :
 
 ```bash
-git clone https://github.com/Wennael1/suivi.git
-cd suivi
+git clone https://github.com/Wennael1/sagatime.git
+cd sagatime
 npm run demo
 ```
 
@@ -46,7 +46,7 @@ Ouvrir http://localhost:3000, nom `demo`, mot de passe `demo`.
 
 ## Installer
 
-Il faut Docker. Le fichier `compose.yml` lance Yamtrack, Redis et Suivi.
+Il faut Docker. Le fichier `compose.yml` lance Yamtrack, Redis et Sagatime.
 
 1. Préparer la configuration, et remplir `SECRET` et `APP_PASSWORD` dans `.env` :
 
@@ -79,12 +79,12 @@ Sur le téléphone, « Ajouter à l'écran d'accueil » installe l'application. 
 | `YAMTRACK_URL` | Adresse de Yamtrack (par défaut `http://yamtrack:8000`) |
 | `YAMTRACK_TOKEN` | Jeton du compte propriétaire |
 | `YAMTRACK_USERNAME`, `YAMTRACK_PASSWORD` | Compte Yamtrack, pour les imports, l'export et la création de comptes |
-| `APP_PASSWORD` | Mot de passe du propriétaire dans Suivi |
-| `APP_USERNAME` | Nom de connexion à Suivi (par défaut celui de Yamtrack) |
+| `APP_PASSWORD` | Mot de passe du propriétaire dans Sagatime |
+| `APP_USERNAME` | Nom de connexion à Sagatime (par défaut celui de Yamtrack) |
 | `TMDB_API_KEY` | Clé gratuite [TMDB](https://www.themoviedb.org/settings/api) : plateformes, tendances, sagas. Sans elle, ces parties sont absentes |
 | `WATCH_REGION` | Pays des plateformes (`FR` par défaut) |
 
-Pour créer d'autres comptes depuis Suivi, le compte propriétaire doit être administrateur dans Yamtrack :
+Pour créer d'autres comptes depuis Sagatime, le compte propriétaire doit être administrateur dans Yamtrack :
 
 ```bash
 docker compose exec yamtrack python manage.py shell -c "from users.models import User; User.objects.filter(username='NOM').update(is_staff=True, is_superuser=True)"
@@ -92,7 +92,7 @@ docker compose exec yamtrack python manage.py shell -c "from users.models import
 
 ### Sauvegarde
 
-Deux volumes suffisent : `yamtrack` (tout le suivi) et `suivi` (comptes, réglages, liens). Ils contiennent des mots de passe et des jetons : garder ces copies en lieu sûr.
+Deux volumes suffisent : `yamtrack` (tout le suivi) et `sagatime` (comptes, réglages, liens). Ils contiennent des mots de passe et des jetons : garder ces copies en lieu sûr.
 
 ## Rapidité
 
@@ -119,6 +119,6 @@ Les règles de style sont dans [DESIGN.md](DESIGN.md). Les idées et corrections
 
 ## Licence et crédits
 
-Suivi est sous licence [MIT](LICENSE). Projet indépendant, sans lien avec l'équipe de Yamtrack, sans qui rien de tout ceci n'existerait. Éléments tiers : [NOTICE.md](NOTICE.md).
+Sagatime est sous licence [MIT](LICENSE). Projet indépendant, sans lien avec l'équipe de Yamtrack, sans qui rien de tout ceci n'existerait. Éléments tiers : [NOTICE.md](NOTICE.md).
 
 This product uses the TMDB API but is not endorsed or certified by TMDB. Plateformes de streaming : JustWatch.

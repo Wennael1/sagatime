@@ -177,7 +177,7 @@ export async function startDemo({ port = Number(process.env.PORT ?? 3000), quiet
   const probe = createServer();
   const appPort = await listen(probe, 0);
   await new Promise((r) => probe.close(r));
-  const data = mkdtempSync(join(tmpdir(), 'suivi-demo-'));
+  const data = mkdtempSync(join(tmpdir(), 'sagatime-demo-'));
   process.on('exit', () => { try { rmSync(data, { recursive: true, force: true }); } catch { /* dossier temporaire */ } });
   for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => process.exit(0));
   Object.assign(process.env, { PORT: String(appPort), DATA_DIR: data, APP_USERNAME: 'demo', APP_PASSWORD: 'demo', YAMTRACK_URL: back, YAMTRACK_TOKEN: 'demo', YAMTRACK_USERNAME: 'demo', YAMTRACK_PASSWORD: 'demo',

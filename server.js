@@ -1,4 +1,4 @@
-// Suivi : sert la PWA et relaie l'API Yamtrack (jetons gardés côté serveur).
+// Sagatime : sert la PWA et relaie l'API Yamtrack (jetons gardés côté serveur).
 // Plusieurs utilisateurs : chacun a son compte Yamtrack (jeton, session web) et ses fichiers
 // (cache, liens, réglages). Le propriétaire vient des variables d'environnement.
 // Node 22 ou plus, aucune dépendance.
@@ -555,7 +555,7 @@ async function appRoute(req, res, url, ctx) {
     const day = new Date().toISOString().slice(0, 10);
     return send(res, 200, r.bodyText ?? '', {
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="suivi-${me.name}-${day}.csv"`,
+      'Content-Disposition': `attachment; filename="sagatime-${me.name}-${day}.csv"`,
     });
   }
 
@@ -720,7 +720,7 @@ const server = createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  log.info(`Suivi en écoute sur :${PORT} (${allUsers().length} utilisateur(s))`);
+  log.info(`Sagatime en écoute sur :${PORT} (${allUsers().length} utilisateur(s))`);
   // Listes du propriétaire prêtes avant sa première visite.
   ctxOf(OWNER).features.boot({ wait: true }).catch((err) => log.warn(`préparation des listes : ${err.message}`));
 });

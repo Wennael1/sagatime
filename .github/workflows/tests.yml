@@ -17,4 +17,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: docker build -t suivi .
+      - run: docker build -t sagatime .

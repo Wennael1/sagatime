@@ -41,9 +41,9 @@ const b64 = (n) => `data:image/png;base64,${readFileSync(file(n), 'base64')}`;
 const font = readFileSync(new URL('../public/fonts/sofia-sans-condensed.woff2', import.meta.url), 'base64');
 await p.setContent(`<style>@font-face{font-family:S;src:url(data:font/woff2;base64,${font});font-weight:500 800}
 body{margin:0;width:1280px;height:720px;overflow:hidden;position:relative;background:#18303c;color:#f1f5f2;font-family:S}
-h1{position:absolute;left:72px;top:232px;margin:0;font-size:132px;line-height:.95;font-weight:800}p{position:absolute;left:76px;top:376px;margin:0;width:390px;font-size:33px;line-height:1.2;font-weight:500;color:#c3d3d6}
-.l{position:absolute;left:72px;top:112px;width:104px}.e{position:absolute;width:262px;border-radius:26px;border:7px solid #0a161d}</style>
-<img class="l" src="data:image/svg+xml;base64,${readFileSync(new URL('../public/icon.svg', import.meta.url), 'base64')}"><h1>Suivi</h1><p>Séries, films, animés et manga. Ouvrir, cocher, refermer.</p>
+h1{position:absolute;left:72px;top:248px;margin:0;font-size:112px;line-height:.95;font-weight:800}p{position:absolute;left:76px;top:376px;margin:0;width:390px;font-size:33px;line-height:1.2;font-weight:500;color:#c3d3d6}
+.l{position:absolute;left:56px;top:92px;width:150px}.e{position:absolute;width:262px;border-radius:26px;border:7px solid #0a161d}</style>
+<img class="l" src="data:image/svg+xml;base64,${readFileSync(new URL('../public/icon.svg', import.meta.url), 'base64')}"><h1>Sagatime</h1><p>Séries, films, animés et manga. Ouvrir, cocher, refermer.</p>
 <img class="e" style="left:500px;top:150px" src="${b64('bibliotheque.png')}"><img class="e" style="left:744px;top:64px" src="${b64('a-voir.png')}"><img class="e" style="left:988px;top:150px" src="${b64('episodes.png')}">`);
 await p.waitForTimeout(400);
 await p.screenshot({ path: file('banniere.png') });

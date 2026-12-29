@@ -31,7 +31,7 @@ export function viewSettings() {
       <p class="hint">Affiché dans Stats comme une estimation.</p></section>
     <div id="account"></div>
     <section class="block"><h3>À propos</h3>
-      <p class="hint">Suivi est une interface libre pour Yamtrack. Images et fiches : TMDB, MyAnimeList, MangaDex et AniList ; plateformes : JustWatch.
+      <p class="hint">Sagatime est une interface libre pour Yamtrack. Images et fiches : TMDB, MyAnimeList, MangaDex et AniList ; plateformes : JustWatch.
         This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>
     <section class="block"><button class="btn" id="logout">Se déconnecter</button></section>`);
   drawAccount();
@@ -210,7 +210,7 @@ async function drawAccount() {
       <form id="import-form" class="stack">
         <label class="field" for="imp-src">Importer depuis</label>
         <select id="imp-src">
-          <option value="yamtrack">Fichier CSV de Suivi / Yamtrack (export)</option>
+          <option value="yamtrack">Fichier CSV de Sagatime / Yamtrack (export)</option>
           <option value="netflix">Netflix : activité de visionnage (CSV)</option>
           <option value="anilist">AniList (pseudo d’un profil public)</option>
           <option value="mal">MyAnimeList (pseudo d’un profil public)</option>

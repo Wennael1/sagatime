@@ -1,7 +1,7 @@
-# Suivi seul, pour un Yamtrack déjà installé (0.27.0 ou plus, API_ENABLED=True).
+# Sagatime seul, pour un Yamtrack déjà installé (0.27.0 ou plus, API_ENABLED=True).
 # docker compose -f compose.app-seule.yml up -d --build
 services:
-  suivi:
+  sagatime:
     build: .
     restart: unless-stopped
     environment:
@@ -17,7 +17,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - suivi:/data
+      - sagatime:/data
 
 volumes:
-  suivi:
+  sagatime:

@@ -28,7 +28,7 @@ function renderTabs(current) {
 
 export function setTitle(t, { refresh, back } = {}) {
   $('#title').textContent = t;
-  document.title = t === 'Suivi' ? t : `${t} · Suivi`;
+  document.title = t === 'Sagatime' ? t : `${t} · Sagatime`;
   const r = $('#refresh');
   r.hidden = !refresh;
   r.onclick = refresh ?? null;
@@ -94,11 +94,11 @@ export function showLogin() {
   S.token++;
   $('#tabs').hidden = true;
   document.body.dataset.view = 'login';
-  setTitle('Suivi');
+  setTitle('Sagatime');
   show(html`
     <form class="login" id="login">
       <img class="logo" src="/icon.svg" alt="" width="88" height="88">
-      <h2>Suivi</h2>
+      <h2>Sagatime</h2>
       <label class="field" for="lg-name">Nom</label>
       <input type="text" id="lg-name" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" required>
       <label class="field" for="lg-pw">Mot de passe</label>

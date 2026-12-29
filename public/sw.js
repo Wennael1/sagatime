@@ -5,7 +5,7 @@
 //   la connexion et à la déconnexion (clearOfflineData).
 // - Affiches : appareil d'abord, 400 au plus.
 // Jamais gardés : écritures, /api/, exports, imports, comptes.
-const CACHE = 'suivi-__VERSION__';
+const CACHE = 'sagatime-__VERSION__';
 const DATA = 'ytui-data';
 const IMAGES = 'ytui-images';
 const SHELL = ['/', '/theme.js', '/style.css?v=__VERSION__', '/fonts/sofia-sans-condensed.woff2', '/icon.svg', '/icon-192.png',
