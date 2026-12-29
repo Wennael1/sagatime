@@ -8,11 +8,11 @@
 
 :root {
   color-scheme: dark;
-  --bg: #10212b; --surface: #18303c; --surface-2: #25434f; --line: #2b4a57;
-  --text: #f1f5f2; --muted: #a3b8bd;
-  --primary: #ffa07a; --on-primary: #33130a;
-  --done: #86d9ab; --on-done: #0c2a1b; --info: #8fc7f3; --warn: #f5c15d; --danger: #ff8a80; --accent: #f3cf7a;
-  --shade: 16 33 43;
+  --bg: #15131c; --surface: #1f1c29; --surface-2: #2b2738; --line: #373148;
+  --text: #f5f3ee; --muted: #a9a3b8;
+  --primary: #ffcf3f; --on-primary: #1d1500; --primary-ink: #ffcf3f;
+  --done: #47d18c; --on-done: #08281a; --info: #6cb6ff; --warn: #ff9d4d; --danger: #ff6b6b; --accent: #a98dff;
+  --shade: 21 19 28;
   --title: 'Sofia Sans Condensed', 'Arial Narrow', 'Roboto Condensed', system-ui, sans-serif;
   --r-img: 8px; --r-ctl: 10px; --r-box: 16px;
   --pad: 16px; --nav: 64px;
@@ -21,17 +21,17 @@
 @media (prefers-color-scheme: light) { :root[data-theme='auto'] { color-scheme: light; } }
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='light'] {
-  --bg: #edf3f2; --surface: #fff; --surface-2: #d9e5e4; --line: #c9d8d7;
-  --text: #10212b; --muted: #4d656c;
-  --primary: #c03d1a; --on-primary: #fff;
-  --done: #1e7a50; --on-done: #fff; --info: #1f6fa8; --warn: #8a5b06; --danger: #b3261e; --accent: #7d5a00;
+  --bg: #f7f4ee; --surface: #fff; --surface-2: #ebe6f2; --line: #dad3e3;
+  --text: #1b1724; --muted: #5f586e;
+  --primary: #f5bf1d; --on-primary: #1d1500; --primary-ink: #7a5600;
+  --done: #1e7a50; --on-done: #fff; --info: #1f6fa8; --warn: #8a5b06; --danger: #b3261e; --accent: #5b3dd1;
 }
 @media (prefers-color-scheme: light) {
   :root[data-theme='auto'] {
-    --bg: #edf3f2; --surface: #fff; --surface-2: #d9e5e4; --line: #c9d8d7;
-    --text: #10212b; --muted: #4d656c;
-    --primary: #c03d1a; --on-primary: #fff;
-    --done: #1e7a50; --on-done: #fff; --info: #1f6fa8; --warn: #8a5b06; --danger: #b3261e; --accent: #7d5a00;
+    --bg: #f7f4ee; --surface: #fff; --surface-2: #ebe6f2; --line: #dad3e3;
+    --text: #1b1724; --muted: #5f586e;
+    --primary: #f5bf1d; --on-primary: #1d1500; --primary-ink: #7a5600;
+    --done: #1e7a50; --on-done: #fff; --info: #1f6fa8; --warn: #8a5b06; --danger: #b3261e; --accent: #5b3dd1;
   }
 }
 
@@ -137,8 +137,8 @@ input[type='file'] { max-width: 100%; color: var(--muted); font-size: 14px; }
 .segmented a[aria-current], .segmented a.on { background: var(--surface-2); color: var(--text); }
 /* Le poinçon : rond vide, plein une fois vu. */
 .check {
-  flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--primary); border-radius: 50%;
-  background: none; color: var(--primary); transition: transform .15s var(--ease), background .15s, color .15s;
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--primary-ink); border-radius: 50%;
+  background: none; color: var(--primary-ink); transition: transform .15s var(--ease), background .15s, color .15s;
 }
 .check.small { width: 36px; height: 36px; }
 .check:active { transform: scale(.88); }
@@ -232,7 +232,7 @@ input[type='file'] { max-width: 100%; color: var(--muted); font-size: 14px; }
   background: var(--surface); font-weight: 600; font-size: 15px;
 }
 .filter-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.filter-btn.active { border-color: var(--primary); color: var(--primary); }
+.filter-btn.active { border-color: var(--primary-ink); color: var(--primary-ink); }
 .fpanel { margin-top: 10px; padding: 14px; border-radius: var(--r-box); background: var(--surface); }
 .fpanel .chip:not(.on) { background: var(--surface-2); }
 .fp-label { margin: 14px 0 6px; font-weight: 600; font-size: 15px; }
@@ -379,7 +379,7 @@ div.error { padding: 40px 0; text-align: center; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast .msg { flex: 1; padding-right: 6px; }
 .toast button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--bg); color: var(--text); font-weight: 600; }
-.sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgb(5 14 19 / .6); animation: fade .16s; }
+.sheet-wrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgb(10 8 16 / .6); animation: fade .16s; }
 .sheet {
   width: min(480px, 100%); padding: 22px var(--pad) calc(env(safe-area-inset-bottom) + 18px);
   border-radius: 22px 22px 0 0; background: var(--surface); animation: rise .24s var(--ease);
