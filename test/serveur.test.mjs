@@ -110,3 +110,12 @@ test('connexions ouvertes ensemble : la limite d’essais tient', async () => {
   const codes = await Promise.all(Array.from({ length: 30 }, () => appel('/auth/login', { method: 'POST', body: { username: 'demo', password: 'non' } }).then((r) => r.status)));
   assert.ok(codes.filter((c) => c === 401).length <= 10, codes.join());
 });
+test('version de Yamtrack : l’ancienne API (400 ou 500 sur AniList) est reconnue', async () => {
+  const { createYamtrack } = await import('../lib/yamtrack.js');
+  for (const [code, attendu] of [[400, false], [500, false], [404, true]]) {
+    demo.panne((p) => /anilist/.test(p), code);
+    const { origin } = new URL(process.env.YAMTRACK_URL);
+    assert.equal(await createYamtrack({ baseUrl: origin, token: 'x' }).moderne(), attendu, String(code));
+  }
+  demo.panne(null);
+});
