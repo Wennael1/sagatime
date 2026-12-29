@@ -29,7 +29,7 @@ services:
     depends_on: [yamtrack]
     environment:
       TZ: ${TZ:-Europe/Paris}
-      YAMTRACK_URL: http://yamtrack:8000
+      YAMTRACK_URL: ${YAMTRACK_URL:-http://yamtrack:8000}
       YAMTRACK_TOKEN: ${YAMTRACK_TOKEN:-a-remplir}
       YAMTRACK_USERNAME: ${YAMTRACK_USERNAME:-}
       YAMTRACK_PASSWORD: ${YAMTRACK_PASSWORD:-}

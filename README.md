@@ -70,7 +70,7 @@ Il faut Docker. Le fichier `compose.yml` lance Yamtrack, Redis et Suivi.
 
 Sur le téléphone, « Ajouter à l'écran d'accueil » installe l'application. Cette installation et le mode hors ligne demandent une adresse en **HTTPS** (règle des navigateurs) : passer par un reverse proxy comme Caddy, Traefik ou Nginx Proxy Manager. Dans ce cas, ajouter aussi l'adresse publique de Yamtrack à sa variable `CSRF`.
 
-**Yamtrack déjà installé ?** Version 0.27.0 ou plus, avec `API_ENABLED=True`. Ne garder que le service `suivi` de `compose.yml` et indiquer l'adresse dans `YAMTRACK_URL`.
+**Yamtrack déjà installé ?** Version 0.27.0 ou plus, avec `API_ENABLED=True`. Indiquer son adresse dans `YAMTRACK_URL` et lancer `docker compose -f compose.app-seule.yml up -d --build`.
 
 ### Réglages
 

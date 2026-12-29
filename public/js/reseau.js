@@ -1,5 +1,5 @@
 // Appels au serveur, mode hors ligne (file d'attente), données montrées avant relecture.
-import { S, stored, forgetBoot } from './etat.js';
+import { S, stored, forgetBoot, edited } from './etat.js';
 import { toast } from './interface.js';
 import { route, showLogin } from './navigation.js';
 import { $, isFuture, keyOf } from './outils.js';
@@ -75,7 +75,7 @@ export let lastQueuedAt = 0;
 function enqueue(method, path, body) {
   const q = loadQueue();
   q.user ??= S.user;
-  q.ops.push({ method, path, body, at: Date.now() });
+  q.ops.push({ id: `${Date.now()}-${Math.random()}`, method, path, body, at: Date.now() });
   if (!saveQueue(q)) throw new HttpError('Hors ligne : stockage du téléphone indisponible', 0);
   lastQueuedAt = Date.now();
 }
@@ -230,9 +230,12 @@ async function queuedResult(method, path, body) {
 // Envoi de la file, dans l'ordre. Renvoie le nombre de modifications traitées.
 let syncing = null;
 export function syncQueue() {
-  syncing ??= doSync().finally(() => { syncing = null; });
+  // Un seul onglet envoie la file (verrou absent hors HTTPS).
+  syncing ??= (navigator.locks ? navigator.locks.request('ytui-queue', { ifAvailable: true }, (l) => (l ? doSync() : 0)) : doSync())
+    .finally(() => { syncing = null; });
   return syncing;
 }
+const opId = (op) => op.id ?? `${op.at} ${op.path}`;
 async function doSync() {
   let sent = 0;
   const refused = [];
@@ -253,12 +256,14 @@ async function doSync() {
     if (res.status === 401) break; // session expirée : envoyé après la connexion
     if (S.offline) setOffline(false);
     const q2 = loadQueue();
+    const i = q2.ops.findIndex((x) => opId(x) === opId(op));
+    if (i < 0) continue; // file vidée entre-temps (déconnexion)
     const permanent = res.status >= 400 && res.status < 500 && ![408, 429].includes(res.status);
-    if (res.ok) { q2.ops.shift(); sent++; } else if (permanent || (op.tries ?? 0) + 1 >= 5) {
-      q2.ops.shift(); refused.push(op);
+    if (res.ok) { q2.ops.splice(i, 1); sent++; edited(true); } else if (permanent || (op.tries ?? 0) + 1 >= 5) {
+      q2.ops.splice(i, 1); refused.push(op);
     } else {
       // Serveur ou Yamtrack indisponible : réessayé plus tard (5 fois au plus).
-      q2.ops[0] = { ...op, tries: (op.tries ?? 0) + 1 };
+      q2.ops[i] = { ...op, tries: (op.tries ?? 0) + 1 };
       saveQueue(q2);
       break;
     }
@@ -310,6 +315,7 @@ export async function call(method, path, body) {
   try { data = await res.json(); } catch { /* corps vide */ }
   if (res.status === 401 && !path.startsWith('/auth/')) { showLogin(); throw new HttpError('Non connecté', 401); }
   if (!res.ok) throw new HttpError(data?.detail || `Erreur ${res.status}`, fromCache ? 0 : res.status);
+  if (queueable) edited(true);
   return method === 'GET' ? overlay(path, data) : data;
 }
 export const get = (p) => call('GET', p);

@@ -1,0 +1,23 @@
+# Suivi seul, pour un Yamtrack déjà installé (0.27.0 ou plus, API_ENABLED=True).
+# docker compose -f compose.app-seule.yml up -d --build
+services:
+  suivi:
+    build: .
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      YAMTRACK_URL: ${YAMTRACK_URL:?adresse de Yamtrack manquante dans .env}
+      YAMTRACK_TOKEN: ${YAMTRACK_TOKEN:?YAMTRACK_TOKEN manque dans .env}
+      YAMTRACK_USERNAME: ${YAMTRACK_USERNAME:-}
+      YAMTRACK_PASSWORD: ${YAMTRACK_PASSWORD:-}
+      APP_PASSWORD: ${APP_PASSWORD:?APP_PASSWORD manque dans .env}
+      APP_USERNAME: ${APP_USERNAME:-}
+      TMDB_API_KEY: ${TMDB_API_KEY:-}
+      WATCH_REGION: ${WATCH_REGION:-FR}
+    ports:
+      - "3000:3000"
+    volumes:
+      - suivi:/data
+
+volumes:
+  suivi:

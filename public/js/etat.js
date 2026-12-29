@@ -55,7 +55,11 @@ export function applyTheme() {
 // Premier écran gardé sur l'appareil : affiché avant toute réponse du serveur.
 const BOOT = 'ytui-boot';
 export const keepBoot = () => write(BOOT, { user: S.user, types: S.types.map(([t]) => t), tracked: S.tracked, cards: S.cards });
-export const forgetBoot = () => { drop(BOOT); drop('ytui-upnext'); };
+// Modification acceptée par le serveur depuis la dernière liste reçue : la réponse gardée par
+// le service worker est alors plus ancienne que la liste de l'appareil.
+export const edited = (on) => (on ? write('ytui-edited', 1) : drop('ytui-edited'));
+export const isEdited = () => Boolean(read('ytui-edited'));
+export const forgetBoot = () => { drop(BOOT); drop('ytui-edited'); drop('ytui-upnext'); };
 export function restoreBoot() {
   const b = read(BOOT);
   if (!b?.tracked) return false;

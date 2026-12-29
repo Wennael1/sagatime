@@ -1,5 +1,5 @@
 // « À voir » et « À venir ».
-import { S, isOn, setTypes, stored, settings, keepBoot } from '../etat.js';
+import { S, isOn, setTypes, stored, settings, keepBoot, edited, isEdited } from '../etat.js';
 import { popCheck, toast } from '../interface.js';
 import { setTitle, route } from '../navigation.js';
 import {
@@ -28,8 +28,10 @@ export function loadBoot({ wait = false } = {}) {
 function applyBoot(b, edits) {
   S.user = b.user?.name?.toLowerCase() ?? S.user;
   setTypes(b.prefs?.types);
+  if (edits !== S.upEdits || inflight) return; // modifié depuis : réponse périmée
+  if (S.offline && S.cards && isEdited()) return; // réponse gardée plus ancienne que la liste affichée
   S.bootAt = Date.now();
-  if (edits !== S.upEdits) return; // modifié depuis : réponse périmée
+  if (!S.offline) edited(false);
   S.tracked = b.tracked ?? {};
   S.cards = b.upNext?.cards ?? [];
   keepBoot();
@@ -208,16 +210,27 @@ async function prefetchOffline(cards) {
 // ---------- Cocher ----------
 const chains = new Map(); // série → { n, p } : coches envoyées dans l'ordre
 
-async function checkCard(key) {
-  const c = S.cards?.find((x) => x.key === key);
-  if (!c?.next || c.pending) return;
+// Pendant un envoi, une liste relue ne remplace pas l'écran : elle peut dater d'avant.
+let inflight = 0;
+async function sending(fn) {
+  inflight++;
   S.upEdits++;
   dataChanged();
+  try { return await fn(); } finally { inflight--; S.upEdits++; dataChanged(); }
+}
+// Carte affichée maintenant (la liste a pu être relue depuis), remise en tête si elle en est sortie.
+function current(c) {
+  const now = S.cards.find((x) => x.key === c.key);
+  if (!now) S.cards.unshift(c);
+  return now ?? c;
+}
+
+function checkCard(key) {
+  const c = S.cards?.find((x) => x.key === key);
+  if (!c?.next || c.pending) return;
   requestAnimationFrame(() => popCheck(view.querySelector(`[data-check="${CSS.escape(key)}"]`)));
   navigator.vibrate?.(12);
-  if (c.type === 'tv') return checkEpisode(c);
-  if (c.type === 'movie') return checkMovie(c);
-  return checkProgress(c);
+  sending(() => (c.type === 'tv' ? checkEpisode(c) : c.type === 'movie' ? checkMovie(c) : checkProgress(c)));
 }
 
 async function checkEpisode(c) {
@@ -238,8 +251,9 @@ async function checkEpisode(c) {
     const r = await run;
     // Hors ligne sans les épisodes gardés : épisode suivant supposé.
     const guess = { season, episode: episode + 1, inSeason: before.inSeason ? before.inSeason + 1 : undefined, title: null };
-    if (--chain.n === 0) Object.assign(c, { pending: false, next: r.next ?? (r.queued ? guess : null) });
-    toast(`Vu : ${c.title}, ${epCode(season, episode)}`, { action: 'Annuler', onAction: () => uncheckEpisode(c, season, episode, before) });
+    if (--chain.n === 0) Object.assign(c, { pending: false, next: r.next ?? (r.queued || r.stale ? guess : null) });
+    if (r.stale) S.bootAt = 0;
+    toast(`Vu : ${c.title}, ${epCode(season, episode)}`, { action: 'Annuler', onAction: () => sending(() => uncheckEpisode(current(c), season, episode, before)) });
   } catch (err) {
     chain.n--;
     Object.assign(c, { pending: false, next: before });
@@ -265,7 +279,7 @@ async function uncheckEpisode(c, season, episode, before) {
 // Film : marqué vu, la carte disparaît (annulable).
 async function checkMovie(c) {
   const i = S.cards.indexOf(c);
-  const back = () => { S.cards.splice(Math.min(i, S.cards.length), 0, c); keepBoot(); redrawUpNext(); };
+  const back = () => { S.cards = S.cards.filter((x) => x.key !== c.key); S.cards.splice(Math.min(i, S.cards.length), 0, c); keepBoot(); redrawUpNext(); };
   const set = async (status) => {
     await call('POST', '/app/add', { type: 'movie', source: c.source, id: c.id, status });
     S.tracked = { ...S.tracked, [c.key]: status };
@@ -277,9 +291,9 @@ async function checkMovie(c) {
     await set(3);
     toast(`Vu : ${c.title}`, {
       action: 'Annuler',
-      onAction: async () => {
+      onAction: () => sending(async () => {
         try { await set(c.status ?? 0); back(); } catch (err) { toast(`Annulation impossible : ${err.message}`, { error: true }); }
-      },
+      }),
     });
   } catch (err) { back(); toast(`Non enregistré : ${err.message}`, { error: true }); }
 }
@@ -296,11 +310,12 @@ async function checkProgress(c) {
     await send(n);
     toast(`${c.type === 'manga' ? 'Lu' : 'Vu'} : ${c.title}, ${c.type === 'manga' ? 'ch.' : 'ép.'} ${n}`, {
       action: 'Annuler',
-      onAction: async () => {
+      onAction: () => sending(async () => {
+        c = current(c);
         const now = structuredClone({ progress: c.progress, next: c.next, fr: c.fr });
         put(before);
         try { await send(before.progress); } catch (err) { put(now); toast(`Annulation impossible : ${err.message}`, { error: true }); }
-      },
+      }),
     });
   } catch (err) { put(before); toast(`Non enregistré : ${err.message}`, { error: true }); }
 }

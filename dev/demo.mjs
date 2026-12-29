@@ -146,9 +146,11 @@ const anilist = (query) => ({ data: { Page: { pageInfo: { hasNextPage: false }, 
 
 // ---------- Serveurs ----------
 async function readBody(req) { let s = ''; for await (const c of req) s += c; try { return JSON.parse(s); } catch { return null; } }
+let broken = null; // panne simulée par les tests
 const fake = createServer(async (req, res) => {
   const u = new URL(req.url, 'http://demo');
   const body = await readBody(req);
+  if (broken?.test(u.pathname)) { res.writeHead(broken.code, { 'Content-Type': 'application/json' }); return res.end('{"detail":"panne"}'); }
   if (u.pathname.startsWith('/accounts/login')) {
     res.writeHead(req.method === 'POST' ? 302 : 200, { 'Set-Cookie': ['csrftoken=demo', 'sessionid=demo'], ...(req.method === 'POST' ? { Location: '/' } : {}) });
     return res.end();
@@ -194,7 +196,7 @@ export async function startDemo({ port = Number(process.env.PORT ?? 3000), quiet
     up.on('error', () => { if (!res.headersSent) res.writeHead(502); res.end(); });
     return req.pipe(up);
   });
-  return { url: `http://127.0.0.1:${await listen(front, port)}/`, watches, tracked };
+  return { url: `http://127.0.0.1:${await listen(front, port)}/`, watches, tracked, panne: (test, code = 500) => { broken = test && { test, code }; } };
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replaceAll('\\', '/').split('/').pop())) {

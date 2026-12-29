@@ -280,14 +280,15 @@ export async function viewItem(type, source, id, tab, token) {
   const key = keyOf(type, source, id);
   if ($('.detail')?.dataset.item !== key) show(html`<div class="skel skel-hero"></div>${skeleton('cards', 3)}`);
 
-  let drawn = false;
+  let drawn = null;
   let job = null;
   await live(`/app/details?type=${type}&${qs}`, (d) => {
     if (token !== S.token) return;
     if (d.tracked) S.tracked = { ...S.tracked, [d.key]: d.status };
-    // Relecture : l'onglet Épisodes déjà affiché n'est pas reconstruit.
-    if (drawn && onEpisodes) return;
-    drawn = true;
+    // Relecture : l'onglet Épisodes déjà affiché n'est pas reconstruit, sauf si un animé a avancé
+    // ailleurs (cocher sur une progression périmée ferait reculer le compteur).
+    if (drawn && onEpisodes && (type === 'tv' || (d.progress === drawn.progress && d.status === drawn.status))) return;
+    drawn = { progress: d.progress, status: d.status };
     show(html`<div class="detail" data-item="${key}">
       ${heroHtml(d)}${trackHtml(d)}
       ${hasEpisodes ? html`<div class="segmented">

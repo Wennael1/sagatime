@@ -211,6 +211,15 @@ function check(cond, msg = 'Paramètre invalide') {
 }
 const int = (v) => Number.isInteger(Number(v)) && Number(v) >= 0;
 
+// Épisode suivant après une écriture réussie. S'il est illisible, la coche reste acquise :
+// répondre une erreur la ferait refaire, donc compter deux fois.
+async function nextOf(ctx, source, id) {
+  try { return { next: await ctx.features.showNext(source, String(id), { fresh: true }) }; } catch (err) {
+    log.warn(`épisode suivant de tv/${source}/${id} : ${err.message}`);
+    return { next: null, stale: true };
+  }
+}
+
 // ---------- Routes de l'app ----------
 async function appRoute(req, res, url, ctx) {
   const p = url.pathname;
@@ -403,8 +412,7 @@ async function appRoute(req, res, url, ctx) {
     }
     if (m === 'POST') await ctx.features.watchEpisode(source, id, season, episode, endDate);
     else await ctx.features.unwatchEpisode(source, id, season, episode);
-    const next = await ctx.features.showNext(source, id, { fresh: true });
-    return send(res, 200, { ok: true, next });
+    return send(res, 200, { ok: true, ...await nextOf(ctx, source, id) });
   }
 
   if (p === '/app/progress' && m === 'POST') {
@@ -448,9 +456,8 @@ async function appRoute(req, res, url, ctx) {
     const { source, id, season, episodes } = await readJson(req);
     check(SAFE.test(source) && SAFE.test(String(id)) && int(season) && Array.isArray(episodes)
       && episodes.length <= 100 && episodes.every(int));
-    for (const e of episodes) await ctx.features.watchEpisode(source, String(id), Number(season), Number(e));
-    const next = await ctx.features.showNext(source, String(id), { fresh: true });
-    return send(res, 200, { ok: true, next });
+    const { done, failed } = await ctx.features.watchMany(source, String(id), episodes.map((e) => ({ season: Number(season), episode: Number(e) })));
+    return send(res, failed.length && !done ? 502 : 200, { ok: !failed.length, count: done, failed, ...await nextOf(ctx, source, id) });
   }
 
   if (p === '/app/explore' && m === 'GET') return send(res, 200, await ctx.features.explore());
@@ -479,8 +486,7 @@ async function appRoute(req, res, url, ctx) {
     const r = action === 'unwatch'
       ? await ctx.features.unwatchSeason(source, String(id), Number(season))
       : await ctx.features.rewatchSeason(source, String(id), Number(season));
-    const next = await ctx.features.showNext(source, String(id), { fresh: true });
-    return send(res, r.failed.length && !r.done ? 502 : 200, { ok: !r.failed.length, count: r.done, failed: r.failed, next,
+    return send(res, r.failed.length && !r.done ? 502 : 200, { ok: !r.failed.length, count: r.done, failed: r.failed, ...await nextOf(ctx, source, id),
       detail: r.failed.length ? `${r.failed.length} épisode(s) en échec` : undefined });
   }
 
@@ -517,7 +523,7 @@ async function appRoute(req, res, url, ctx) {
     if (m === 'GET') return send(res, 200, { count: list.length });
     // Épisodes de la saison affichée cochés par l'utilisateur côté écran (facultatif).
     if (Array.isArray(q.also)) {
-      check(q.also.length <= 400 && q.also.every(int));
+      check(q.also.length <= 5000 && q.also.every(int));
       for (const e of q.also) {
         if (!list.some((x) => x.season === Number(season) && x.episode === Number(e))) list.push({ season: Number(season), episode: Number(e) });
       }
@@ -527,9 +533,8 @@ async function appRoute(req, res, url, ctx) {
     }
     list.sort((a, b) => a.season - b.season || a.episode - b.episode);
     const { done, failed } = await ctx.features.watchMany(source, String(id), list);
-    const next = await ctx.features.showNext(source, String(id), { fresh: true });
     return send(res, failed.length && !done ? 502 : 200, {
-      ok: !failed.length, count: done, failed, next,
+      ok: !failed.length, count: done, failed, ...await nextOf(ctx, source, id),
       detail: failed.length ? `${failed.length} épisode(s) non enregistré(s) : ${failed.slice(0, 5).join(' ')}` : undefined,
     });
   }
@@ -663,7 +668,8 @@ async function apiProxy(req, res, url, ctx) {
 
 // ---------- Serveur ----------
 const server = createServer(async (req, res) => {
-  const url = new URL(req.url, 'http://localhost');
+  let url;
+  try { url = new URL(req.url, 'http://localhost'); } catch { return send(res, 400, { detail: 'Adresse invalide' }); }
   // Adresse réelle de la connexion (X-Forwarded-For est falsifiable) : derrière un reverse proxy,
   // tous les essais partagent donc la même limite, ce qui est voulu.
   const ip = req.socket.remoteAddress;
@@ -673,6 +679,8 @@ const server = createServer(async (req, res) => {
     if (url.pathname === '/auth/login' && req.method === 'POST') {
       if (tooManyFailures(ip)) return send(res, 429, { detail: 'Trop d’essais, réessayer dans 15 min' });
       const { username, password } = await readJson(req);
+      // Retesté après l'attente du corps : des connexions ouvertes ensemble passeraient toutes.
+      if (tooManyFailures(ip)) return send(res, 429, { detail: 'Trop d’essais, réessayer dans 15 min' });
       // Sans nom : le propriétaire (ancien écran de connexion).
       const user = username ? findByName(username) : OWNER;
       if (!user || !passwordOk(user, password)) {
